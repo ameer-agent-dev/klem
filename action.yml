@@ -1,0 +1,36 @@
+name: "klem MCP Schema Check"
+description: "Verify locked MCP tool schemas and run security preflight and schema lint checks in CI"
+inputs:
+  config:
+    description: "Path to mcp.json"
+    required: true
+  lockfile:
+    description: "Path to klem.lock.json"
+    required: false
+    default: "klem.lock.json"
+  policy:
+    description: "Optional path to .klem.json policy"
+    required: false
+    default: ""
+  fail-on:
+    description: "Comma-separated failure tiers"
+    required: false
+    default: "BREAKING,DESCRIPTION_CHANGED,SECURITY"
+  format:
+    description: "Output format: table, json, or sarif"
+    required: false
+    default: "table"
+  out:
+    description: "Optional output file path"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Run klem check
+      shell: bash
+      run: |
+        ARGS=(check --config "${{ inputs.config }}" --lockfile "${{ inputs.lockfile }}" --fail-on "${{ inputs.fail-on }}" --format "${{ inputs.format }}")
+        if [ -n "${{ inputs.policy }}" ]; then ARGS+=(--policy "${{ inputs.policy }}"); fi
+        if [ -n "${{ inputs.out }}" ]; then ARGS+=(--out "${{ inputs.out }}"); fi
+        npx --yes klem "${ARGS[@]}"
