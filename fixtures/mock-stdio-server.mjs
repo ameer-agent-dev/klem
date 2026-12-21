@@ -84,12 +84,12 @@ if (mode === 'hang') {
         name: 'search_tickets',
         description: 'Search support tickets by status and query.',
         inputSchema: {
-          type: 'object',
           properties: {
-            query: { type: 'string', maxLength: 200 },
-            status: { type: 'string', enum: ['open', 'closed'] },
+            query: { maxLength: 200, type: 'string' },
+            status: { enum: ['open', 'closed'], type: 'string' },
           },
           required: ['status'],
+          type: 'object',
         },
       },
     ];
