@@ -1,8 +1,20 @@
+![klem](docs/banner.png)
+
 # klem
 
 Lock remote and local stdio MCP tool schemas in git and catch silent changes, open CORS, or missing auth in CI.
 
 Remote and local MCP servers can change tool descriptions, drop constraints, narrow enums, or accidentally expose unauthenticated `tools/list` endpoints between deploys without breaking client startup. `klem` snapshots every tool schema into a deterministic `klem.lock.json`, runs a 5-tier semantic diff in CI, lints schemas and descriptions for injection/constraint risks, and runs an unauthenticated security preflight on remote HTTP/SSE endpoints.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["mcp.json (Remote HTTP/SSE + Local stdio)"] --> B["SSRF Guard + Anonymous Auth/CORS Preflight"]
+  B --> C["Schema & Description Linter (unconstrained strings, bidi Unicode, injection patterns)"]
+  C --> D["5-Tier Diff vs klem.lock.json (NOTATION / NEW / LOOSENED / BREAKING / DESCRIPTION_CHANGED)"]
+  D --> E["CI Exit Code + SARIF"]
+```
 
 ## Install
 
